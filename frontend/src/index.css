@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Warm Dark Foundations ── */
+  --color-dark-900: #12110F;
+  --color-dark-800: #1A1816;
+  --color-dark-700: #22201D;
+  --color-dark-600: #2A2724;
+  --color-dark-500: #33302C;
+  --color-dark-400: #443F3A;
+
+  /* ── Brand — Warm Amber (softer than pure orange-red) ── */
+  --color-brand: #E8860C;
+  --color-brand-light: #F5A623;
+  --color-brand-dark: #C96F08;
+
+  /* ── Legacy ignite (landing page only) ── */
+  --color-ignite-orange: #F5A623;
+  --color-ignite-red: #E8860C;
+  --color-ignite-ember: #D97706;
+  --color-ignite-amber: #F5A623;
+
+  /* ── Functional Domain Colors ── */
+  --color-workout: #3B82F6;
+  --color-nutrition: #10B981;
+  --color-recovery: #8B5CF6;
+  --color-gold: #F59E0B;
+
+  /* ── Typography ── */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #33302C transparent;
+}
+
+body {
+  margin: 0;
+  background: #12110F;
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* ── Glassmorphism ── */
+.glass {
+  background: rgba(26, 24, 22, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-light {
+  background: rgba(34, 32, 29, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Brand Glass (warm tint) ── */
+.glass-ignite {
+  background: rgba(232, 134, 12, 0.04);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(232, 134, 12, 0.10);
+}
+
+/* ── Glow Effects ── */
+.glow-workout { box-shadow: 0 0 20px rgba(59, 130, 246, 0.15); }
+.glow-nutrition { box-shadow: 0 0 20px rgba(16, 185, 129, 0.15); }
+.glow-recovery { box-shadow: 0 0 20px rgba(139, 92, 246, 0.15); }
+.glow-gold { box-shadow: 0 0 20px rgba(245, 158, 11, 0.2); }
+.glow-ignite { box-shadow: 0 0 30px rgba(232, 134, 12, 0.15), 0 0 60px rgba(217, 119, 6, 0.08); }
+
+/* ── Brand Gradient Text ── */
+.text-ignite {
+  background: linear-gradient(135deg, #F5A623, #E8860C, #D97706);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Brand Button Gradient ── */
+.btn-ignite {
+  background: linear-gradient(135deg, #E8860C, #D97706);
+  color: white;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(232, 134, 12, 0.25), 0 0 0 0 rgba(232, 134, 12, 0);
+}
+.btn-ignite:hover {
+  box-shadow: 0 6px 30px rgba(232, 134, 12, 0.35), 0 0 0 2px rgba(232, 134, 12, 0.1);
+  transform: translateY(-1px);
+}
+.btn-ignite:active {
+  transform: translateY(0) scale(0.97);
+  transition: transform 0.1s ease;
+}
+
+/* ── Tap feedback ── */
+.tap-bounce:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
+}
