@@ -294,7 +294,7 @@ export default function Dashboard() {
             <div className="flex gap-4 text-sm text-gray-400">
               <span className="flex items-center gap-1">
                 <Target className="w-4 h-4" />
-                {workout.exercises ?? workout.exercise_count ?? "—"} exercises
+                {Array.isArray(workout.exercises) ? workout.exercises.length : (workout.exercises ?? workout.exercise_count ?? "—")} exercises
               </span>
               <span className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />

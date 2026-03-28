@@ -269,8 +269,34 @@ export default function Chat() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center h-full gap-5"
+            className="relative flex flex-col items-center justify-center h-full gap-5"
           >
+            {/* DNA helix ambient */}
+            <div className="absolute left-0 top-0 bottom-0 w-10 pointer-events-none overflow-hidden hidden sm:block">
+              <motion.svg
+                className="w-10"
+                viewBox="0 0 40 300"
+                fill="none"
+                animate={{ y: [0, -150] }}
+                transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+              >
+                {/* Double helix strands */}
+                <path
+                  d="M5,0 Q35,25 35,50 Q35,75 5,100 Q-25,125 35,150 Q35,175 5,200 Q-25,225 35,250 Q35,275 5,300"
+                  stroke="rgba(232,134,12,0.12)"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M35,0 Q5,25 5,50 Q5,75 35,100 Q65,125 5,150 Q5,175 35,200 Q65,225 5,250 Q5,275 35,300"
+                  stroke="rgba(232,134,12,0.12)"
+                  strokeWidth="1.2"
+                />
+                {/* Connecting rungs */}
+                {[25, 75, 125, 175, 225, 275].map((cy) => (
+                  <line key={cy} x1="8" y1={cy} x2="32" y2={cy} stroke="rgba(232,134,12,0.08)" strokeWidth="0.8" />
+                ))}
+              </motion.svg>
+            </div>
             {/* Proactive greeting card */}
             <div className="w-full max-w-sm">
               <motion.div

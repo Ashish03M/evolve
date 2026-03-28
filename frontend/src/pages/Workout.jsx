@@ -748,16 +748,43 @@ export default function Workout() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="glass rounded-2xl p-10 text-center"
+                  className="relative glass rounded-2xl p-10 text-center overflow-hidden"
                 >
-                  <Dumbbell className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                  <h3 className="text-white font-semibold text-lg mb-2">No Workout Loaded</h3>
-                  <p className="text-gray-400 text-sm mb-5">
+                  {/* Treadmill belt lines */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <svg className="w-44 h-28 opacity-100" viewBox="0 0 200 120" fill="none">
+                      <defs>
+                        <clipPath id="belt-clip">
+                          <polygon points="30,0 170,0 200,120 0,120" />
+                        </clipPath>
+                      </defs>
+                      <g clipPath="url(#belt-clip)">
+                        <motion.g
+                          animate={{ y: [0, 30] }}
+                          transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+                        >
+                          {Array.from({ length: 12 }).map((_, i) => (
+                            <line
+                              key={i}
+                              x1="10" y1={i * 15 - 30}
+                              x2="190" y2={i * 15 - 30}
+                              stroke="rgba(59,130,246,0.12)"
+                              strokeWidth="1"
+                            />
+                          ))}
+                        </motion.g>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <Dumbbell className="w-12 h-12 text-gray-600 mx-auto mb-4 relative z-10" />
+                  <h3 className="text-white font-semibold text-lg mb-2 relative z-10">No Workout Loaded</h3>
+                  <p className="text-gray-400 text-sm mb-5 relative z-10">
                     Generate a plan first or pick a workout to get started.
                   </p>
                   <button
                     onClick={() => setActiveTab("generate")}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 font-medium text-sm hover:bg-blue-600/30 transition-all"
+                    className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 font-medium text-sm hover:bg-blue-600/30 transition-all"
                   >
                     <ArrowRight className="w-4 h-4" />
                     Go to Generate Plan

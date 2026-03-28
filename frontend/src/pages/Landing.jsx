@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useMotionValue, useTransform, useSpring } from 'framer-motion';
+import Lenis from 'lenis';
 import {
   Dumbbell, Apple, Flame, Target, TrendingUp,
   ArrowRight, Heart, Search, Zap, Sparkles,
@@ -89,6 +90,241 @@ function AnimCount({ target, suffix = '' }) {
     return () => clearInterval(id);
   }, [inView, target]);
   return <span ref={ref}>{val}{suffix}</span>;
+}
+
+/* ─────────────────────────────────────────────
+   Word-by-word blur reveal
+   ───────────────────────────────────────────── */
+function BlurRevealText({ text, className = '', delay = 0, igniteWords = [] }) {
+  const words = text.split(' ');
+  return (
+    <motion.span
+      className={className}
+      initial="hidden"
+      animate="visible"
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren: 0.08, delayChildren: delay } },
+      }}
+    >
+      {words.map((word, i) => (
+        <motion.span
+          key={i}
+          className={`inline-block mr-[0.3em] ${igniteWords.includes(word.replace(/[.,!]/g, '')) ? 'text-ignite' : ''}`}
+          variants={{
+            hidden: { opacity: 0, y: 20, filter: 'blur(12px)' },
+            visible: {
+              opacity: 1, y: 0, filter: 'blur(0px)',
+              transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] },
+            },
+          }}
+        >
+          {word}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   Cursor spotlight effect
+   ───────────────────────────────────────────── */
+function CursorSpotlight() {
+  const ref = useRef(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 150, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 150, damping: 20 });
+
+  useEffect(() => {
+    const handleMove = (e) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+    };
+    window.addEventListener('mousemove', handleMove);
+    return () => window.removeEventListener('mousemove', handleMove);
+  }, [mouseX, mouseY]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="fixed inset-0 z-[1] pointer-events-none"
+      style={{
+        background: useTransform(
+          [smoothX, smoothY],
+          ([x, y]) => `radial-gradient(800px circle at ${x}px ${y}px, rgba(232,134,12,0.04), transparent 60%)`
+        ),
+      }}
+    />
+  );
+}
+
+/* ─────────────────────────────────────────────
+   Iridescent gradient orb (NeedNap-inspired)
+   ───────────────────────────────────────────── */
+function IridescentOrb() {
+  return (
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] md:w-[700px] md:h-[700px] pointer-events-none">
+      {/* Layer 1 — amber core */}
+      <motion.div
+        className="absolute inset-0 rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(232,134,12,0.10) 0%, transparent 60%)' }}
+        animate={{ scale: [1, 1.15, 1], rotate: [0, 30, 0] }}
+        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Layer 2 — gold ring */}
+      <motion.div
+        className="absolute inset-[15%] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 55%)' }}
+        animate={{ scale: [1.1, 0.95, 1.1], rotate: [0, -45, 0] }}
+        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Layer 3 — warm orange glow */}
+      <motion.div
+        className="absolute inset-[10%] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(217,119,6,0.06) 0%, transparent 50%)' }}
+        animate={{ scale: [0.9, 1.2, 0.9], rotate: [0, 60, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Layer 4 — purple accent (depth) */}
+      <motion.div
+        className="absolute inset-[25%] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.04) 0%, transparent 50%)' }}
+        animate={{ scale: [1.05, 0.85, 1.05] }}
+        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Layer 5 — blue accent (coolness) */}
+      <motion.div
+        className="absolute inset-[30%] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.03) 0%, transparent 45%)' }}
+        animate={{ scale: [0.95, 1.1, 0.95], rotate: [0, -30, 0] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Outer pulsing ring */}
+      <motion.div
+        className="absolute inset-0 rounded-full border border-amber-500/[0.06]"
+        animate={{ scale: [1, 1.05, 1], opacity: [0.06, 0.12, 0.06] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Inner pulsing ring */}
+      <motion.div
+        className="absolute inset-[20%] rounded-full border border-amber-500/[0.04]"
+        animate={{ scale: [1.03, 0.97, 1.03], opacity: [0.04, 0.08, 0.04] }}
+        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+      />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   Corner bracket accents (WorldQuant-inspired)
+   ───────────────────────────────────────────── */
+function CornerBrackets({ color = 'rgba(232,134,12,0.3)', size = 12 }) {
+  const bracket = (rotate) => (
+    <svg width={size} height={size} viewBox="0 0 12 12" fill="none"
+      className="transition-opacity duration-500"
+      style={{ transform: `rotate(${rotate}deg)` }}>
+      <path d="M0,12 L0,0 L12,0" stroke={color} strokeWidth="1.5" fill="none" />
+    </svg>
+  );
+  return (
+    <>
+      <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">{bracket(0)}</div>
+      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">{bracket(90)}</div>
+      <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">{bracket(180)}</div>
+      <div className="absolute bottom-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity duration-500">{bracket(270)}</div>
+    </>
+  );
+}
+
+/* ─────────────────────────────────────────────
+   Falling equipment — dumbbells, plates, kettlebells
+   fall, land, and fade out continuously
+   ───────────────────────────────────────────── */
+const EQUIPMENT_ITEMS = [
+  // Dumbbell (side view)
+  (o) => (
+    <svg width="48" height="22" viewBox="0 0 48 22" fill="none" style={{ opacity: o }}>
+      <rect x="0" y="2" width="8" height="18" rx="2.5" stroke="rgba(232,134,12,0.18)" strokeWidth="1.2" />
+      <rect x="8" y="7" width="32" height="8" rx="4" stroke="rgba(232,134,12,0.12)" strokeWidth="1" />
+      <rect x="40" y="2" width="8" height="18" rx="2.5" stroke="rgba(232,134,12,0.18)" strokeWidth="1.2" />
+    </svg>
+  ),
+  // Weight plate (front view)
+  (o) => (
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style={{ opacity: o }}>
+      <circle cx="18" cy="18" r="16" stroke="rgba(232,134,12,0.16)" strokeWidth="1.2" />
+      <circle cx="18" cy="18" r="10" stroke="rgba(232,134,12,0.10)" strokeWidth="0.8" />
+      <circle cx="18" cy="18" r="4" stroke="rgba(232,134,12,0.14)" strokeWidth="1" />
+    </svg>
+  ),
+  // Kettlebell
+  (o) => (
+    <svg width="28" height="38" viewBox="0 0 28 38" fill="none" style={{ opacity: o }}>
+      <circle cx="14" cy="26" r="11" stroke="rgba(232,134,12,0.16)" strokeWidth="1.2" />
+      <path d="M8,18 Q8,6 14,6 Q20,6 20,18" stroke="rgba(232,134,12,0.14)" strokeWidth="1.2" fill="none" />
+    </svg>
+  ),
+  // Barbell plate (thin, side view)
+  (o) => (
+    <svg width="12" height="32" viewBox="0 0 12 32" fill="none" style={{ opacity: o }}>
+      <rect x="1" y="0" width="10" height="32" rx="3" stroke="rgba(232,134,12,0.15)" strokeWidth="1" />
+      <line x1="6" y1="6" x2="6" y2="26" stroke="rgba(232,134,12,0.08)" strokeWidth="0.6" />
+    </svg>
+  ),
+  // Small dumbbell (compact)
+  (o) => (
+    <svg width="32" height="16" viewBox="0 0 32 16" fill="none" style={{ opacity: o }}>
+      <rect x="0" y="1" width="6" height="14" rx="2" stroke="rgba(232,134,12,0.16)" strokeWidth="1" />
+      <rect x="6" y="5" width="20" height="6" rx="3" stroke="rgba(232,134,12,0.10)" strokeWidth="0.8" />
+      <rect x="26" y="1" width="6" height="14" rx="2" stroke="rgba(232,134,12,0.16)" strokeWidth="1" />
+    </svg>
+  ),
+];
+
+function FallingEquipment() {
+  // Generate a set of falling items with random properties
+  const items = useRef(
+    Array.from({ length: 14 }, (_, i) => ({
+      id: i,
+      equipIdx: i % EQUIPMENT_ITEMS.length,
+      left: 5 + Math.random() * 90,           // random x position %
+      delay: i * 1.1 + Math.random() * 2,     // staggered start
+      duration: 4 + Math.random() * 3,         // 4-7s fall time
+      rotation: -30 + Math.random() * 60,      // tumble angle
+      scale: 0.6 + Math.random() * 0.6,        // size variation
+    }))
+  ).current;
+
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {items.map((item) => (
+        <motion.div
+          key={item.id}
+          className="absolute"
+          style={{
+            left: `${item.left}%`,
+            top: -60,
+            scale: item.scale,
+          }}
+          animate={{
+            y: ['0vh', '105vh'],
+            rotate: [0, item.rotation],
+            opacity: [0, 0.9, 0.9, 0],
+          }}
+          transition={{
+            duration: item.duration,
+            delay: item.delay,
+            repeat: Infinity,
+            ease: [0.25, 0.1, 0.25, 1],
+            times: [0, 0.1, 0.75, 1],
+          }}
+        >
+          {EQUIPMENT_ITEMS[item.equipIdx](1)}
+        </motion.div>
+      ))}
+    </div>
+  );
 }
 
 /* ─────────────────────────────────────────────
@@ -570,6 +806,7 @@ function AdaptationShowcase() {
         <Reveal key={f.title} delay={i * 0.08}>
           <div className="h-full rounded-2xl border border-white/[0.04] p-6 relative overflow-hidden group hover:border-amber-500/15 transition-all duration-500"
             style={{ background: 'linear-gradient(145deg, rgba(232,134,12,0.02), rgba(18,17,15,0.97))' }}>
+            <CornerBrackets />
             <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/[0.03] rounded-full blur-3xl group-hover:bg-amber-500/[0.06] transition-all duration-700" />
             <div className="relative">
               <f.icon size={18} className="text-amber-400/80 mb-3" />
@@ -601,6 +838,7 @@ function HolisticPillars() {
         <Reveal key={p.title} delay={i * 0.08}>
           <div className="rounded-2xl border border-white/[0.04] p-5 text-center group hover:border-white/[0.08] transition-all duration-500 relative overflow-hidden"
             style={{ background: 'linear-gradient(160deg, rgba(22,20,18,0.8), rgba(14,13,12,0.95))' }}>
+            <CornerBrackets color={`${p.color}60`} />
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
               style={{ background: `radial-gradient(circle at center, ${p.color}08, transparent 70%)` }} />
             <div className="relative">
@@ -724,9 +962,25 @@ export default function Landing() {
 
   const handleCta = () => navigate('/login');
 
+  // Lenis smooth scroll
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+    return () => lenis.destroy();
+  }, []);
+
   return (
     <div className="min-h-dvh relative overflow-x-hidden">
       <IgniteBackground />
+      <CursorSpotlight />
 
       {/* ── Header ── */}
       <header className="fixed top-0 left-0 right-0 z-50">
@@ -753,6 +1007,12 @@ export default function Landing() {
 
       {/* ── Hero ── */}
       <section className="relative z-10 pt-28 md:pt-40 pb-8 px-4 sm:px-6">
+        {/* Background effects */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <IridescentOrb />
+          <FallingEquipment />
+        </div>
+
         <div className="w-full max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-10 md:gap-16 lg:gap-24">
           <div className="flex-1 text-center md:text-left max-w-xl md:max-w-none">
             <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
@@ -762,36 +1022,48 @@ export default function Landing() {
               <span className="text-amber-400/90 text-xs font-medium">It evolves with you. It evolves you.</span>
             </motion.div>
 
-            <motion.h1 initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-[3.8rem] font-extrabold text-white leading-[1.08] tracking-tight mb-6"
+            <h1 className="text-4xl sm:text-5xl md:text-[3.8rem] font-extrabold text-white leading-[1.08] tracking-tight mb-6"
               style={{ fontFamily: 'var(--font-display)' }}>
-              Fitness that fits your life.
+              <BlurRevealText text="Fitness that fits your life." delay={0.2} />
               <br />
-              <span className="text-ignite">And evolves with you.</span>
-            </motion.h1>
+              <BlurRevealText
+                text="And evolves with you."
+                delay={0.7}
+                igniteWords={['And', 'evolves', 'with', 'you.']}
+              />
+            </h1>
 
-            <motion.p initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
+            <motion.p initial={{ opacity: 0, y: 25, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.7, delay: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-gray-400 text-base md:text-lg max-w-md mx-auto md:mx-0 leading-relaxed mb-8">
               Evolve builds your workout, nutrition, and recovery plan around your food, your equipment, your schedule — then adapts as you progress.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
+              transition={{ duration: 0.7, delay: 1.5 }}
               className="flex flex-col sm:flex-row items-center gap-3 justify-center md:justify-start">
-              <button onClick={handleCta}
-                className="group font-semibold px-8 py-3.5 rounded-full transition-all flex items-center gap-2 text-white hover:-translate-y-px"
-                style={{
-                  background: 'linear-gradient(135deg, #E8860C, #D97706)',
-                  boxShadow: '0 4px 24px rgba(232,134,12,0.3)',
-                }}>
-                Start Free Trial <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
-              </button>
+              {/* Animated gradient border CTA */}
+              <div className="relative group">
+                <motion.div
+                  className="absolute -inset-[2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{ background: 'conic-gradient(from 0deg, #E8860C, #F5A623, #D97706, #E8860C)' }}
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+                />
+                <button onClick={handleCta}
+                  className="relative font-semibold px-8 py-3.5 rounded-full transition-all flex items-center gap-2 text-white hover:-translate-y-px"
+                  style={{
+                    background: 'linear-gradient(135deg, #E8860C, #D97706)',
+                    boxShadow: '0 4px 24px rgba(232,134,12,0.3)',
+                  }}>
+                  Start Free Trial <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+                </button>
+              </div>
               <span className="text-gray-600 text-sm">7 days free. No credit card needed.</span>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.8 }}
               className="flex items-center gap-8 mt-14 justify-center md:justify-start">
               {[{ v: '500+', l: 'Foods' }, { v: '4', l: 'Pillars' }, { v: '2 min', l: 'Setup' }].map(s => (
                 <div key={s.l}>
@@ -802,8 +1074,10 @@ export default function Landing() {
             </motion.div>
           </div>
 
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }} className="flex-shrink-0 mx-auto md:mx-0">
+          <motion.div initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 1, delay: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+            className="flex-shrink-0 mx-auto md:mx-0">
             <PhoneMockup />
           </motion.div>
         </div>

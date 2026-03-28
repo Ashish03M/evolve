@@ -1,6 +1,7 @@
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { LayoutDashboard, MessageCircle, Dumbbell, Apple, User, Activity } from 'lucide-react';
 import { motion } from 'framer-motion';
+import FitnessAmbient from './FitnessAmbient';
 
 const NAV_ITEMS = [
   { path: '/', icon: LayoutDashboard, label: 'Home' },
@@ -30,6 +31,7 @@ export default function Layout() {
           animate={{ scale: [1, 0.9, 1] }}
           transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
         />
+        <FitnessAmbient />
       </div>
 
       {/* Top bar */}
